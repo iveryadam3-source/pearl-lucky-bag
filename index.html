@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pearl Lucky Bag Overlay</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+body{font-family:Arial,Helvetica,sans-serif;color:#fff}
+#stage{position:relative;width:100vw;height:100vh;display:flex;align-items:flex-end;justify-content:flex-end;padding:3vh 3vw;pointer-events:none}
+#card{position:relative;width:min(380px,43vw);min-width:280px;aspect-ratio:1/1.05;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.8);transition:.35s ease;filter:drop-shadow(0 18px 35px rgba(0,0,0,.35))}
+#card.show{opacity:1;transform:scale(1)}
+.bag{position:absolute;width:68%;height:63%;top:18%;border-radius:22% 22% 28% 28%;background:linear-gradient(135deg,#8f101d,#e42b3b 45%,#8a0716);border:3px solid #ffd86b;box-shadow:inset 0 0 0 5px rgba(255,220,120,.12),inset 0 -18px 25px rgba(0,0,0,.2)}
+.bag:before{content:"";position:absolute;left:50%;top:-10%;transform:translateX(-50%);width:78%;height:25%;border-radius:50%;background:linear-gradient(#ffcf62,#b76b0c);border:3px solid #ffe69a;box-shadow:0 5px 10px rgba(0,0,0,.25)}
+.bag:after{content:"";position:absolute;left:50%;top:3%;transform:translateX(-50%);width:14%;height:70%;border-radius:20px;background:linear-gradient(90deg,#9c5a0c,#ffe27a,#a35f0c);box-shadow:0 0 0 2px rgba(255,240,150,.4)}
+.spark{position:absolute;width:9px;height:9px;border-radius:50%;background:#fff6bd;box-shadow:0 0 15px 5px #fff0a6;opacity:.8}
+.s1{left:10%;top:18%}.s2{right:8%;top:28%;width:6px;height:6px}.s3{left:20%;bottom:15%;width:5px;height:5px}.s4{right:17%;bottom:10%;width:8px;height:8px}
+.title{position:absolute;top:5%;text-align:center;font-weight:900;font-size:clamp(22px,3vw,38px);letter-spacing:1px;text-shadow:0 3px 10px #000;z-index:4}
+.subtitle{position:absolute;bottom:7%;text-align:center;font-size:clamp(13px,1.6vw,19px);font-weight:700;z-index:5;text-shadow:0 2px 6px #000}
+.timer{position:absolute;top:41%;z-index:5;font-weight:1000;font-size:clamp(50px,8vw,90px);text-shadow:0 4px 14px #000;opacity:0}
+.timer.on{opacity:1}
+.winner{position:absolute;z-index:8;text-align:center;opacity:0;transform:scale(.7);transition:.3s ease}
+.winner.on{opacity:1;transform:scale(1)}
+.winlabel{font-size:clamp(25px,3.5vw,45px);font-weight:1000;color:#ffe57a;text-shadow:0 3px 12px #000}
+.name{margin-top:5px;font-size:clamp(24px,3vw,40px);font-weight:1000;text-shadow:0 3px 12px #000}
+#prompt{position:absolute;bottom:1.5vh;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(255,220,120,.7);font-size:clamp(14px,1.8vw,22px);font-weight:800;opacity:0;transition:.25s}
+#prompt.show{opacity:1}
+#burst{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.p{position:absolute;width:10px;height:16px;background:#ffd75a;opacity:0}
+.open .bag{animation:bagOpen .75s ease forwards}
+.open .title{animation:fadeOut .35s forwards}
+@keyframes bagOpen{0%{transform:scale(1)}55%{transform:scale(1.12) rotate(-2deg)}100%{transform:scale(1.2);opacity:.15}}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes pop{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="card">
+    <div class="title">🎁 MYSTERY PEARL BAG</div>
+    <div class="bag"></div>
+    <div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div><div class="spark s4"></div>
+    <div id="timer" class="timer">30</div>
+    <div id="winner" class="winner">
+      <div class="winlabel">🎉 WINNER!</div>
+      <div id="name" class="name">@WINNER</div>
+    </div>
+    <div id="subtitle" class="subtitle">FREE PEARL DROP</div>
+  </div>
+  <div id="prompt">Type <b>PEARL</b> in the chat to enter!</div>
+  <div id="burst"></div>
+</div>
+<script>
+const card=document.getElementById('card'), timer=document.getElementById('timer'), winner=document.getElementById('winner'),
+nameEl=document.getElementById('name'), subtitle=document.getElementById('subtitle'), prompt=document.getElementById('prompt'), burst=document.getElementById('burst');
+
+function particles(){
+  burst.innerHTML='';
+  for(let i=0;i<70;i++){
+    const p=document.createElement('div'); p.className='p';
+    p.style.left='50%'; p.style.top='48%';
+    p.style.background=['#ffd75a','#fff1b0','#fff','#f7b7c8'][i%4];
+    p.style.setProperty('--x',((Math.random()-.5)*90)+'vw');
+    p.style.setProperty('--y',((Math.random()-.5)*80)+'vh');
+    p.style.animation=`pop ${.8+Math.random()*1.3}s ease-out forwards`;
+    p.style.animationDelay=(Math.random()*.15)+'s';
+    burst.appendChild(p);
+  }
+}
+function reset(){
+  card.className=''; timer.className='timer'; winner.className='winner'; prompt.className=''; subtitle.textContent='FREE PEARL DROP';
+  burst.innerHTML='';
+}
+function start(seconds=30){
+  reset(); card.classList.add('show'); prompt.classList.add('show'); timer.classList.add('on');
+  let n=seconds; timer.textContent=n;
+  const iv=setInterval(()=>{
+    n--; timer.textContent=n;
+    if(n<=0){clearInterval(iv); prompt.className=''; countdownDone();}
+  },1000);
+}
+function countdownDone(){
+  timer.className='timer'; card.classList.add('open'); particles();
+  setTimeout(()=>{card.classList.remove('open'); showWinner(window.currentWinner||'@WINNER')},900);
+}
+function showWinner(n){
+  nameEl.textContent=n; winner.classList.add('on'); subtitle.textContent='CONGRATULATIONS!';
+  setTimeout(()=>reset(),6500);
+}
+window.PearlOverlay={start,showWinner,reset};
+window.addEventListener('message',e=>{
+  const d=e.data||{};
+  if(d.type==='start') start(Number(d.seconds)||30);
+  if(d.type==='winner') showWinner(d.name||'@WINNER');
+  if(d.type==='reset') reset();
+});
+const q=new URLSearchParams(location.search);
+if(q.get('demo')==='1') start(Number(q.get('seconds'))||30);
+</script>
+</body>
+</html>
